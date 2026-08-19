@@ -1,5 +1,6 @@
 <template>
-    <div v-if="showModal" class="fixed inset-0 bg-black/40 flex items-center justify-center z-50" @click.self="closeModal">
+    <div v-if="showModal" class="fixed inset-0 bg-black/40 flex items-center justify-center z-50"
+        @click.self="closeModal">
         <div class="bg-white rounded-lg shadow-lg w-full max-w-md p-6">
             <h3 class="text-lg font-semibold text-gray-800 mb-4">
                 {{ isEditMode ? 'Edit Transaction' : 'Add Transaction' }}
@@ -21,11 +22,12 @@
                         class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
                         <option :value="null" disabled>Select account</option>
                         <option v-for="account in accountOptions" :key="account.id" :value="account.id">
-                            {{ account.code }} - {{ account.name }}
+                            {{ account.code }} - {{ account.name }} ({{ account.type === 'income' ? 'Income' : 'Expense'
+                            }})
                         </option>
                     </select>
-                    <p v-if="formErrors.account_id" class="text-red-500 text-sm mt-1">
-                        {{ formErrors.account_id[0] }}
+                    <p v-if="formErrors.chart_of_account_id" class="text-red-500 text-xs mt-1">
+                        {{ formErrors.chart_of_account_id[0] }}
                     </p>
                 </div>
 
@@ -40,26 +42,27 @@
                 </div>
 
                 <!-- Debit & Credit -->
-                <div class="grid grid-cols-2 gap-3 mb-4">
-                    <div class="mb-4">
-                        <label class="block text-sm font-medium text-gray-700 mb-1">Debit</label>
-                        <input v-model.number="form.debit" type="number" min="0"
+                    <div v-if="selectedAccount" class="mb-4 w-full">
+                        <label class="block text-sm font-medium text-gray-700 mb-1">{{ selectedAccount.type === "income"
+                            ? "Credit (Income)" : "Debit (Expense)" }}</label>
+                        <input v-if="selectedAccount.type === 'income'" v-model.number="form.credit" type="number"
+                            min="0"
+                            class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                            placeholder="0" />
+                        <input v-if="selectedAccount.type === 'expense'" v-model.number="form.debit" type="number"
+                            min="0" max="50000000" @input="limitDebit"
                             class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
                             placeholder="0" />
                         <p v-if="formErrors.debit" class="text-red-500 text-sm mt-1">{{ formErrors.debit[0] }}</p>
+                        <p v-if="formErrors.credit" class="text-red-500 text-sm mt-1">{{ formErrors.credit[0] }}</p>
                     </div>
-                    <div>
+                    <!-- <div>
                         <label class="block text-sm font-medium text-gray-700 mb-1">Credit</label>
                         <input v-model.number="form.credit" type="number" min="0"
                             class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
                             placeholder="0" />
                         <p v-if="formErrors.credit" class="text-red-500 text-sm mt-1">{{ formErrors.credit[0] }}</p>
-                    </div>
-                </div>
-
-                <p class="text-sm text-gray-400 -mt-2 mb-4">
-                    Debit : Expense, Credit : Income.
-                </p>
+                    </div> -->
 
                 <div class="flex justify-end gap-2 mt-6">
                     <button type="button" @click="closeModal"
@@ -78,6 +81,7 @@
 
 <script setup lang="ts">
 const config = useRuntimeConfig()
+
 const emit = defineEmits<{
     success: []
 }>()
@@ -86,12 +90,13 @@ interface Account {
     id: number
     code: string
     name: string
+    type: 'income' | 'expense'
 }
 
-// Modal state
 const showModal = useState('showModal', () => false)
 const isEditMode = useState('isEditMode', () => false)
 const submitting = ref(false)
+
 const formErrors = useState<Record<string, string[]>>(
     'transactionFormErrors',
     () => ({})
@@ -115,9 +120,42 @@ const form = useState(
 
 const { data: accountData } = await useFetch<{ data: Account[] }>(
     `${config.public.apiBase}/chart-of-accounts`,
-    { headers: { Accept: 'application/json' } }
+    {
+        headers: {
+            Accept: 'application/json'
+        }
+    }
 )
-const accountOptions = computed(() => accountData.value?.data ?? [])
+
+const accountOptions = computed(() => {
+    return accountData.value?.data ?? []
+})
+
+const selectedAccount = computed(() => {
+    return accountOptions.value.find(
+        account => account.id === form.value.account_id
+    ) ?? null
+})
+
+watch(selectedAccount, (account) => {
+    if (!account) return
+
+    if (account.type === 'income') {
+        form.value.debit = 0
+    }
+
+    if (account.type === 'expense') {
+        form.value.credit = 0
+    }
+})
+const limitDebit = () => {
+    if (form.value.debit === null) return
+
+    form.value.debit = Math.min(
+        Math.max(form.value.debit, 0),
+        50000000
+    )
+}
 
 const closeModal = () => {
     showModal.value = false

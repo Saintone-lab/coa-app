@@ -28,6 +28,7 @@
                     <tr>
                         <th class="px-6 py-3">No</th>
                         <th class="px-6 py-3">Code</th>
+                        <th class="px-6 py-3">type</th>
                         <th class="px-6 py-3">Name</th>
                         <th class="px-6 py-3">Categories</th>
                         <th class="px-6 py-3 text-right">Actions</th>
@@ -42,6 +43,7 @@
                     <tr v-for="(item, index) in accounts" :key="item.id" class="hover:bg-gray-50">
                         <td class="px-6 py-3 text-gray-500">{{ index + 1 }}</td>
                         <td class="px-6 py-3 font-medium text-gray-800">{{ item.code }}</td>
+                        <td class="px-6 py-3 font-medium text-gray-800">{{ item.type }}</td>
                         <td class="px-6 py-3 font-medium text-gray-800">{{ item.name }}</td>
                         <td class="px-6 py-3 font-medium text-gray-800">{{ item.category?.name }}</td>
                         <td class="px-6 py-3 text-right">
@@ -75,6 +77,7 @@ interface Category {
 interface ChartOfAccount {
     id: number
     code: string
+    type: string
     name: string
     category: Category | null
 }
@@ -116,6 +119,7 @@ const form = useState(
     'accountForm',
     () => ({
         code: '',
+        type: '',
         name: '',
         category_coa_id: null as number | null,
     })
@@ -124,6 +128,7 @@ const form = useState(
 const openCreateModal = () => {
     isEditMode.value = false
     form.value.code = ''
+    form.value.type = ''
     form.value.name = ''
     form.value.category_coa_id = null
     formErrors.value = {}
@@ -134,6 +139,7 @@ const openEditModal = (item: ChartOfAccount) => {
     isEditMode.value = true
     editingId.value = item.id
     form.value.code = item.code
+    form.value.type = item.type
     form.value.name = item.name
     form.value.category_coa_id = item.category?.id ?? null
     formErrors.value = {}

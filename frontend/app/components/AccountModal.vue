@@ -39,6 +39,19 @@
                         {{ formErrors.category_coa_id[0] }}
                     </p>
                 </div>
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Type</label>
+                    <select v-model="form.type"
+                        class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        <option :value="null" disabled>Select Type</option>
+                        <option value="income">
+                            income
+                        </option>
+                        <option value="expense">
+                            expense
+                        </option>
+                    </select>
+                </div>
 
                 <div class="flex justify-end gap-2 mt-6">
                     <button type="button" @click="closeModal"
@@ -89,6 +102,7 @@ const form = useState(
     'accountForm',
     () => ({
         code: '',
+        type: '',
         name: '',
         category_coa_id: null as number | null,
     })

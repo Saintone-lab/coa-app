@@ -19,6 +19,7 @@ class ChartOfAccountResource extends JsonResource
             'id' => $this->id,
             'code' => $this->code,
             'name' => $this->name,
+            'type' => $this->type,
             'category' => new CategoryCoaResource($this->whenLoaded('category')),
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,

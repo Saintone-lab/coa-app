@@ -31,6 +31,7 @@ class UpdateChartOfAccountRequest extends FormRequest
                 Rule::unique('chart_of_accounts', 'code')->ignore($this->route('chartOfAccount')),
             ],
             'name' => 'required|string|max:255',
+            'type' => 'required|string|max:255',
             'category_coa_id' => 'required|exists:category_coa,id',
         ];
     }
@@ -41,6 +42,7 @@ class UpdateChartOfAccountRequest extends FormRequest
             'code.required' => 'Account code is required.',
             'code.unique' => 'Account code already exists.',
             'name.required' => 'Account name is required.',
+            'type.required' => 'Account type is required.',
             'category_coa_id.required' => 'Category is required.',
             'category_coa_id.exists' => 'Selected category does not exist.',
         ];

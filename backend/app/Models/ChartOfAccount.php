@@ -9,7 +9,7 @@ class ChartOfAccount extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['code', 'name', 'category_coa_id'];
+    protected $fillable = ['code', 'name', 'type', 'category_coa_id'];
 
     public function category()
     {
